@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ValuIQ — Professional Vetting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --fire:#FF3D00; --fire-d:#CC3000; --coal:#1C1C1C; --coal2:#2a2a2a; --smoke:#ADB1B7;
+  --salmon:#FFB199; --tan:#FCF2F2;
+  --green:#12C4BC; --green-l:#E4FAF8; --green-t:#0B7670;
+  --gold:#D1C003; --gold-l:#FEF7CC; --gold-t:#8A7A00;
+  --red:#CA2E2E; --red-l:#F7E3E3; --red-t:#A12525;
+  --blue:#19A6F8;
+  --ink:#1C1C1C; --mid:#6b7078; --line:#e4e6ea; --bg:#f4f5f7; --white:#fff;
+  --serif:'Source Serif 4',Georgia,serif;
+  --head:'Montserrat',system-ui,sans-serif;
+  --body:'Source Sans 3',system-ui,sans-serif;
+  --mono:'Space Mono','SFMono-Regular',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px}
+
+/* ---- Header ---- */
+.hdr{position:fixed;top:0;left:0;right:0;height:64px;background:var(--coal);display:flex;align-items:center;padding:0 22px;z-index:100}
+.lockup{display:flex;align-items:center;gap:11px}
+.wordmark{color:#fff;font-family:var(--head);font-weight:600;font-size:19px;letter-spacing:.5px}
+.wordmark b{color:var(--fire);font-weight:700}
+.hdr .spacer{flex:1}
+.stageflag{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--smoke);border:1px solid #3a3a3a;padding:5px 10px;border-radius:5px;margin-right:14px}
+.progwrap{display:flex;align-items:center;gap:10px;color:var(--smoke);font-size:12px;margin-right:16px;font-family:var(--mono)}
+.progbar{width:130px;height:5px;background:#393939;border-radius:4px;overflow:hidden}
+.progfill{height:100%;background:var(--fire);width:0;transition:width .3s}
+.revbtn{background:transparent;border:1px solid #3a3a3a;color:var(--smoke);padding:8px 12px;border-radius:7px;font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;font-size:10px;display:flex;align-items:center;gap:7px}
+.revbtn:hover{border-color:var(--fire);color:#fff}
+.revbtn.on{border-color:var(--fire);color:var(--fire)}
+
+/* ---- Layout ---- */
+.layout{display:flex;padding-top:64px;min-height:100vh}
+.side{position:fixed;top:64px;bottom:0;left:0;width:256px;background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:20px 0}
+.side .sh{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--mid);padding:6px 22px 10px}
+.navitem{display:flex;align-items:center;gap:12px;padding:11px 22px;font-size:13.5px;color:var(--ink);border-left:3px solid transparent;transition:.12s}
+.navitem:hover{background:var(--bg)}
+.navitem.active{background:#fff4f0;border-left-color:var(--fire);font-weight:600}
+.navitem .dot{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--mid);flex-shrink:0;font-family:var(--mono)}
+.navitem.active .dot,.navitem.done .dot{background:var(--fire);border-color:var(--fire);color:#fff}
+.navitem .gt{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:1px;background:var(--coal);color:#fff;padding:3px 7px;border-radius:4px}
+
+.main{margin-left:256px;flex:1;padding:36px 44px 100px;max-width:880px}
+.eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:2px;font-size:10.5px;color:var(--fire);margin-bottom:10px}
+.sectitle{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--coal);margin-bottom:10px;letter-spacing:-.3px}
+.secintro{font-size:14.5px;color:var(--mid);line-height:1.65;margin-bottom:28px;max-width:660px}
+
+/* ---- Question card ---- */
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:15px}
+.q.gateq{border-left:4px solid var(--fire)}
+.qlabel{font-size:14.5px;font-weight:600;color:var(--ink);margin-bottom:5px;line-height:1.45}
+.qnum{color:var(--fire);font-family:var(--mono);font-size:12px;margin-right:9px}
+.qhelp{font-size:12.5px;color:var(--mid);margin-bottom:15px;line-height:1.55}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:13.5px;transition:.12s;background:#fff}
+.opt:hover{border-color:var(--fire);background:#fff7f4}
+.opt.sel{border-color:var(--fire);background:#fff4f0;box-shadow:inset 0 0 0 1px var(--fire)}
+.opt .mark{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;margin-top:1px;position:relative}
+.opt.multi .mark{border-radius:5px}
+.opt.sel .mark{border-color:var(--fire);background:var(--fire)}
+.opt.sel .mark:after{content:'';position:absolute;inset:4px;background:#fff;border-radius:50%}
+.opt.multi.sel .mark:after{border-radius:2px;inset:3px}
+.qtext input,.qtext textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+.qtext input:focus,.qtext textarea:focus{outline:none;border-color:var(--fire)}
+.qtext textarea{min-height:70px;resize:vertical}
+.qrow{display:flex;gap:12px;flex-wrap:wrap}
+.qrow>div{flex:1;min-width:200px}
+/* multi-select dropdown */
+.ddfield{position:relative}
+.ddbtn{width:100%;text-align:left;padding:11px 38px 11px 13px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;font-size:13.5px;color:var(--ink)}
+.ddbtn:after{content:'';position:absolute;right:16px;top:20px;width:8px;height:8px;border-right:2px solid var(--mid);border-bottom:2px solid var(--mid);transform:rotate(45deg);transition:.15s}
+.ddfield.open .ddbtn{border-color:var(--fire)}
+.ddfield.open .ddbtn:after{top:23px;transform:rotate(-135deg)}
+.ddpanel{display:none;margin-top:6px;border:1.5px solid var(--line);border-radius:9px;max-height:250px;overflow-y:auto;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.ddpanel.open{display:block}
+.ddopt{display:flex;align-items:center;gap:11px;padding:10px 14px;font-size:13.5px;border-bottom:1px solid var(--bg);cursor:pointer}
+.ddopt:last-child{border-bottom:none}
+.ddopt:hover{background:#fff7f4}
+.ddopt.sel{background:#fff4f0;font-weight:600}
+.ddcheck{width:17px;height:17px;border-radius:4px;border:2px solid var(--line);flex-shrink:0;position:relative}
+.ddopt.sel .ddcheck{background:var(--fire);border-color:var(--fire)}
+.ddopt.sel .ddcheck:after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+.otherbox{margin-top:10px}
+
+.navbtns{display:flex;justify-content:space-between;margin-top:28px;align-items:center;gap:12px}
+.btn{padding:12px 24px;border-radius:9px;font-size:14px;font-weight:600;border:none;transition:.15s;font-family:var(--body)}
+.btn.prev{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.prev:hover{border-color:var(--mid)}
+.btn.next{background:var(--fire);color:#fff}
+.btn.next:hover{background:var(--fire-d)}
+.btn.dark{background:var(--coal);color:#fff}
+.btn.dark:hover{background:#000}
+.btn.danger{background:#fff;border:1.5px solid var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.validate{font-size:12.5px;color:var(--red);font-family:var(--body)}
+
+/* ---- Thank you ---- */
+.thanks{max-width:580px;margin:70px auto;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:54px 46px;border-top:5px solid var(--fire)}
+.thanks.declined{border-top-color:var(--smoke)}
+.thanks .ic{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 22px;font-family:var(--head);font-weight:700}
+.thanks .ic.ok{background:var(--green-l);color:var(--green-t)}
+.thanks .ic.no{background:var(--bg);color:var(--mid)}
+.thanks h2{font-family:var(--serif);font-size:25px;color:var(--coal);font-weight:600;margin-bottom:14px}
+.thanks p{font-size:14.5px;color:var(--mid);line-height:1.7;margin-bottom:12px}
+.thanks .eyebrow{justify-content:center;text-align:center}
+
+/* ---- Modal ---- */
+.modal{position:fixed;inset:0;background:rgba(15,15,15,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.show{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:30px;border-top:5px solid var(--fire)}
+.mbox h3{font-family:var(--serif);font-size:20px;color:var(--coal);margin-bottom:8px}
+.mbox p{font-size:13px;color:var(--mid);margin-bottom:16px;line-height:1.55}
+.mbox input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;margin-bottom:14px}
+.mbox input:focus{outline:none;border-color:var(--fire)}
+.mrow{display:flex;gap:10px}.mrow .btn{flex:1;text-align:center}
+.merr{color:var(--red);font-size:12px;margin-bottom:12px;display:none}
+
+/* ---- Reviewer ---- */
+.rev{margin-left:256px;padding:34px 44px 100px;max-width:1040px}
+.notebox{background:var(--tan);border-left:3px solid var(--fire);border-radius:8px;padding:13px 16px;font-size:12.5px;color:#7a3a28;line-height:1.6;margin-bottom:22px}
+.notebox b{color:var(--coal)}
+.revbar{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+
+.verdict{border-radius:14px;padding:24px 26px;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:22px}
+.verdict .vt{font-family:var(--mono);text-transform:uppercase;letter-spacing:2px;font-size:10px;opacity:.9;margin-bottom:6px}
+.verdict .vv{font-family:var(--serif);font-size:29px;font-weight:600}
+.verdict .vsub{font-size:13px;opacity:.95;margin-top:7px;max-width:520px;line-height:1.55}
+.verdict .sc{margin-left:auto;text-align:center;flex-shrink:0}
+.verdict .sc .n{font-family:var(--head);font-size:40px;font-weight:700;line-height:1}
+.verdict .sc .l{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;margin-top:3px}
+.v-admit{background:linear-gradient(115deg,#12C4BC,#0B7670)}
+.v-hold{background:linear-gradient(115deg,#E8A100,#B37f00)}
+.v-decline{background:linear-gradient(115deg,#CA2E2E,#8f2020)}
+.v-lock{background:linear-gradient(115deg,#3a3a3a,#1C1C1C)}
+
+.stageband{display:flex;gap:0;margin-bottom:22px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.stagechip{flex:1;padding:13px 16px;border-right:1px solid var(--line);font-size:12px}
+.stagechip:last-child{border-right:none}
+.stagechip .sl{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.2px;font-size:9px;color:var(--mid);margin-bottom:5px}
+.stagechip .sv{font-weight:700;font-size:14px}
+.stagechip .sd{font-size:11px;color:var(--mid);margin-top:2px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h4{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--mid);margin-bottom:15px;display:flex;align-items:center;gap:8px}
+.card h4 .tagmini{font-family:var(--mono);font-size:8px;background:var(--bg);color:var(--mid);padding:2px 6px;border-radius:4px;letter-spacing:.5px}
+
+.gline{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--bg);font-size:13.5px}
+.gline:last-child{border-bottom:none}
+.gline .gl{flex:1}
+.gline .gd{font-size:12px;color:var(--mid);margin-top:2px}
+.pill{font-family:var(--mono);font-size:9px;font-weight:700;padding:4px 9px;border-radius:20px;letter-spacing:1px;white-space:nowrap;text-transform:uppercase}
+.p-pass{background:var(--green-l);color:var(--green-t)}
+.p-flag{background:var(--gold-l);color:var(--gold-t)}
+.p-fail{background:var(--red-l);color:var(--red-t)}
+.p-none{background:var(--bg);color:var(--mid)}
+
+/* verification tracker */
+.vitem{padding:14px 0;border-bottom:1px solid var(--bg)}
+.vitem:last-child{border-bottom:none}
+.vitem .vhead{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.vitem .vname{flex:1;font-size:13.5px;font-weight:600}
+.vitem .vreq{font-family:var(--mono);font-size:8px;letter-spacing:.5px;color:var(--mid);text-transform:uppercase}
+.statusrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sbtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;padding:6px 11px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--mid)}
+.sbtn:hover{border-color:var(--mid)}
+.sbtn.a-none.on{background:var(--coal);color:#fff;border-color:var(--coal)}
+.sbtn.a-progress.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sbtn.a-verified.on{background:var(--green);color:#fff;border-color:var(--green)}
+.sbtn.a-failed.on{background:var(--red);color:#fff;border-color:var(--red)}
+.vitem textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:12.5px;resize:vertical;min-height:40px}
+.vitem textarea:focus{outline:none;border-color:var(--fire)}
+.vitem.na{opacity:.5}
+
+/* scorecard */
+.scdim{padding:12px 0;border-bottom:1px solid var(--bg)}
+.scdim:last-child{border-bottom:none}
+.scdim .sn{font-size:13px;font-weight:600;margin-bottom:8px}
+.scdots{display:flex;gap:7px}
+.scdot{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--line);background:#fff;font-family:var(--mono);font-size:12px;color:var(--mid);display:flex;align-items:center;justify-content:center}
+.scdot:hover{border-color:var(--fire)}
+.scdot.on{background:var(--fire);color:#fff;border-color:var(--fire)}
+
+/* profile / tags / spectrum */
+.pfield{display:flex;padding:9px 0;border-bottom:1px solid var(--bg);font-size:13px}
+.pfield:last-child{border-bottom:none}
+.pfield .k{width:140px;color:var(--mid);flex-shrink:0}
+.pfield .v{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(--coal);padding:5px 11px;border-radius:7px;font-weight:500}
+.grp{margin-bottom:12px}
+.grp .gk{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mid);margin-bottom:6px}
+.spectrum{margin-bottom:15px}
+.spectrum .sl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mid);margin-bottom:6px}
+.spectrum .sl b{color:var(--coal)}
+.track{height:7px;background:#eceef1;border-radius:6px;position:relative}
+.knob{position:absolute;top:-4.5px;width:16px;height:16px;border-radius:50%;background:var(--fire);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transform:translateX(-50%)}
+
+/* decision */
+.decision{background:var(--coal);border-radius:14px;padding:22px 24px;color:#fff;margin-bottom:22px}
+.decision h4{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--smoke);margin-bottom:6px}
+.decision .lockmsg{font-size:13px;color:#ffd; background:rgba(255,61,0,.15);border:1px solid rgba(255,61,0,.4);border-radius:8px;padding:10px 13px;margin:12px 0;color:#ffb199}
+.dbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dbtn{padding:12px 20px;border-radius:9px;font-weight:700;border:2px solid #3a3a3a;background:transparent;color:#cfd2d6;font-size:13.5px}
+.dbtn:hover:not(:disabled){border-color:#666}
+.dbtn.sel.admit{background:var(--green);border-color:var(--green);color:#fff}
+.dbtn.sel.hold{background:var(--gold);border-color:var(--gold);color:var(--coal)}
+.dbtn.sel.decline{background:var(--red);border-color:var(--red);color:#fff}
+.dbtn:disabled{opacity:.35;cursor:not-allowed}
+
+.answers{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 22px 4px}
+.ansitem{padding:13px 0;border-bottom:1px solid var(--bg)}
+.ansitem:last-child{border-bottom:none}
+.ansitem .aq{font-size:12.5px;color:var(--mid);margin-bottom:3px}
+.ansitem .aa{font-size:13.5px;font-weight:600}
+.ansitem .badge{font-family:var(--mono);font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:8px;letter-spacing:.5px;vertical-align:middle;text-transform:uppercase}
+.b-gate{background:#fff0eb;color:var(--fire)}
+.b-self{background:var(--gold-l);color:var(--gold-t)}
+.b-tag{background:var(--bg);color:var(--mid)}
+.sectionhdr{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;font-size:10px;color:var(--mid);margin:26px 0 10px}
+.emptynote{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:44px;text-align:center;color:var(--mid);font-size:14px}
+@media(max-width:840px){.side{display:none}.main,.rev{margin-left:0;padding:24px 18px 80px}.grid2{grid-template-columns:1fr}.verdict{flex-direction:column;align-items:flex-start}.verdict .sc{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="lockup">
+    <svg width="32" height="32" viewBox="0 0 48 48" aria-label="ValuIQ">
+      <path d="M8 0 H40 a8 8 0 0 1 8 8 V40 a8 8 0 0 1 -8 8 H8 a8 8 0 0 1 -8 -8 V8 a8 8 0 0 1 8 -8 Z" fill="#FF3D00"/>
+      <rect x="3" y="3" width="13" height="13" rx="2" fill="#FFB199"/>
+      <rect x="17.5" y="17.5" width="13" height="13" fill="#1C1C1C"/>
+      <rect x="32" y="32" width="13" height="13" rx="2" fill="#FFB199"/>
+      <path d="M3 33 L15 33 L15 45 Z" fill="#1C1C1C"/>
+    </svg>
+    <div class="wordmark">Valu<b>IQ</b></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="stageflag" id="stageFlag">Stage 1 · Application</div>
+  <div class="progwrap" id="progWrap"><span id="progTxt">0/0</span><div class="progbar"><div class="progfill" id="progFill"></div></div></div>
+  <button class="revbtn" id="revBtn">&#9679; Reviewer</button>
+</div>
+
+<div id="app"></div>
+
+<div class="modal" id="loginModal">
+  <div class="mbox">
+    <h3>Reviewer access</h3>
+    <p>Stage 2 verification, scoring and the admission decision are visible to the ValuIQ review team only. Applicants never see this.</p>
+    <div class="merr" id="merr">Incorrect passcode.</div>
+    <input type="password" id="pwInput" placeholder="Passcode" autocomplete="off">
+    <div class="mrow"><button class="btn prev" onclick="closeLogin()">Cancel</button><button class="btn next" onclick="tryLogin()">Unlock</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   ValuIQ — Professional Vetting  (two-stage funnel + verification layer)
+   STAGE 1  = applicant self-serve, auto-gated. Hard FAIL -> auto-decline.
+              PASS/FLAG -> advance to Stage 2. Applicant sees no scores.
+   STAGE 2  = reviewer-only. Verification tracker (nothing "passes" until a
+              human marks it Verified) + human scorecard + admission decision.
+   ========================================================================= */
+const REVIEWER_PASSCODE = "valuiq-review";   // change before deploying
+
+/* Two-level marketplace taxonomy. Flexible — add categories, subs, or branches freely.
+   Each sub maps to a branch id in BRANCHES (or "generic" for a light services section). */
+const TAXONOMY=[
+ {v:"finance",label:"Finance",subs:[
+   {v:"accounting",label:"Accounting",branch:"accounting"},
+   {v:"fcfo",label:"Fractional CFO",branch:"fractional"},
+   {v:"bookkeeping",label:"Bookkeeping",branch:"bookkeeping"},
+   {v:"taxlaw",label:"Tax Law",branch:"legal"},
+   {v:"fin_other",label:"Other finance specialty",branch:"generic"}]},
+ {v:"operations",label:"Operations",subs:[
+   {v:"bizconsult",label:"Business Consulting",branch:"generic"},
+   {v:"bizcoach",label:"Business Coaching",branch:"coaching"},
+   {v:"fexec",label:"Fractional COO / CHRO / CTO, etc.",branch:"fractional"},
+   {v:"leadcoach",label:"Leadership Coaching",branch:"coaching"},
+   {v:"eos",label:"EOS Implementer",branch:"generic"},
+   {v:"ops_other",label:"Other operations specialty",branch:"generic"}]},
+ {v:"commercialization",label:"Commercialization",subs:[
+   {v:"salesmkt",label:"Sales & Marketing",branch:"generic"},
+   {v:"fcmo",label:"Fractional CMO",branch:"fractional"},
+   {v:"webdesign",label:"Website Design",branch:"generic"},
+   {v:"proddev",label:"Product Development",branch:"generic"},
+   {v:"comm_other",label:"Other commercialization specialty",branch:"generic"}]}
+];
+
+const STATE_OPTS=[["Alabama","AL"],["Alaska","AK"],["Arizona","AZ"],["Arkansas","AR"],["California","CA"],["Colorado","CO"],["Connecticut","CT"],["Delaware","DE"],["District of Columbia","DC"],["Florida","FL"],["Georgia","GA"],["Hawaii","HI"],["Idaho","ID"],["Illinois","IL"],["Indiana","IN"],["Iowa","IA"],["Kansas","KS"],["Kentucky","KY"],["Louisiana","LA"],["Maine","ME"],["Maryland","MD"],["Massachusetts","MA"],["Michigan","MI"],["Minnesota","MN"],["Mississippi","MS"],["Missouri","MO"],["Montana","MT"],["Nebraska","NE"],["Nevada","NV"],["New Hampshire","NH"],["New Jersey","NJ"],["New Mexico","NM"],["New York","NY"],["North Carolina","NC"],["North Dakota","ND"],["Ohio","OH"],["Oklahoma","OK"],["Oregon","OR"],["Pennsylvania","PA"],["Rhode Island","RI"],["South Carolina","SC"],["South Dakota","SD"],["Tennessee","TN"],["Texas","TX"],["Utah","UT"],["Vermont","VT"],["Virginia","VA"],["Washington","WA"],["West Virginia","WV"],["Wisconsin","WI"],["Wyoming","WY"]].map(s=>({label:s[0],tag:s[1]}));
+
+/* ---------- STAGE 1 sections ---------- */
+const CORE=[
+ {id:"focus",title:"Area of Focus",branch:null,
+  intro:"Start here. Your area of focus and specialty place you in the ValuIQ marketplace and determine which client projects you're matched to.",
+  questions:[
+   {id:"category",type:"single",kind:"profile",label:"Your primary area of focus",options:TAXONOMY.map(c=>({label:c.label}))},
+   {id:"subcategory",type:"single",kind:"profile",label:"Which best describes your specialty?",help:"Select your area of focus above first.",options:[]}
+  ]},
+ {id:"profile",title:"Your Profile",branch:null,
+  intro:"Tell us who you are. This becomes the profile a ValuIQ client sees — so accuracy matters.",
+  questions:[
+   {id:"name",type:"text",kind:"profile",label:"Full name",fields:[{k:"name",ph:"Jane Doe"}]},
+   {id:"firm",type:"text",kind:"profile",label:"Firm / practice",fields:[{k:"firm",ph:"Doe Advisory LLC"}]},
+   {id:"email",type:"text",kind:"profile",label:"Work email",fields:[{k:"email",ph:"jane@firm.com"}]},
+   {id:"website",type:"text",kind:"profile",label:"Website",fields:[{k:"website",ph:"https://yourfirm.com"}]},
+   {id:"linkedin",type:"text",kind:"profile",label:"LinkedIn profile",fields:[{k:"linkedin",ph:"https://linkedin.com/in/…"}]},
+   {id:"loc",type:"text",kind:"profile",label:"Primary location",fields:[{k:"city",ph:"City, State"}]},
+   {id:"reach",type:"msdropdown",kind:"tag",tagGroup:"Reach",label:"Areas / reach you serve",help:"Select all that apply.",placeholder:"Select reach…",options:[{label:"Local / metro",tag:"Local/metro"},{label:"Statewide",tag:"Statewide"},{label:"Regional (multi-state)",tag:"Regional"},{label:"National",tag:"National"},{label:"Remote / virtual",tag:"Remote"},{label:"International",tag:"International"}]},
+   {id:"years",type:"single",kind:"tag",tagGroup:"Experience",label:"Years of professional experience",
+    options:[{label:"Under 3 years",tag:"<3 yrs"},{label:"3–7 years",tag:"3–7 yrs"},{label:"8–15 years",tag:"8–15 yrs"},{label:"16+ years",tag:"16+ yrs"}]}
+  ]},
+ {id:"gate",title:"Eligibility & Compliance",branch:null,gate:true,
+  intro:"Hard checks. These route your application automatically. Everything you claim here is independently verified by our team before any decision — be accurate.",
+  questions:[
+   {id:"license",type:"single",kind:"gate",label:"Do you hold the active license/certification required to practice in your field?",
+    help:"CPA license, bar admission, coaching credential, brokerage license, etc.",
+    options:[{label:"Yes — active, good standing",flag:"pass"},{label:"Not required for my field",flag:"pass",naLic:true},
+             {label:"Yes, but with a restriction/lapse",flag:"flag"},{label:"No / expired / suspended",flag:"fail"}]},
+   {id:"discipline",type:"single",kind:"gate",label:"Ever subject to malpractice claims, disciplinary action, sanctions, or a licensing complaint?",
+    options:[{label:"No — clean record",flag:"pass"},{label:"Yes — resolved, no finding",flag:"flag"},
+             {label:"Yes — sanction/settlement/finding",flag:"flag"},{label:"Yes — currently open/unresolved",flag:"fail"}]},
+   {id:"insurance",type:"single",kind:"gate",label:"Do you carry professional liability / E&O insurance?",
+    options:[{label:"Yes — active coverage",flag:"pass"},{label:"Not applicable to my work",flag:"pass",naEo:true},
+             {label:"No, but will obtain before first engagement",flag:"flag"},{label:"No, and don't intend to",flag:"fail"}]},
+   {id:"references",type:"single",kind:"gate",label:"Can you provide verifiable client references for past SOW-style engagements?",
+    options:[{label:"Yes — 3+ references",flag:"pass"},{label:"Yes — 1–2 references",flag:"flag"},{label:"No verifiable references",flag:"fail"}]},
+   {id:"casestudy",type:"single",kind:"gate",label:"Can you provide public case studies of your work?",
+    help:"Informational — this does not affect eligibility.",
+    options:[{label:"Yes — multiple public case studies",flag:"pass"},{label:"Yes — at least one",flag:"pass"},{label:"Not public, but can share privately",flag:"flag"},{label:"No case studies available",flag:"flag"}]},
+   {id:"attest",type:"single",kind:"gate",label:"I confirm all information here is accurate and complete.",
+    options:[{label:"Yes, I confirm",flag:"pass"},{label:"No",flag:"fail"}]}
+  ]},
+ {id:"commercial",title:"How You Work",branch:null,
+  intro:"Commercial preferences used to match you to the right client projects. No wrong answers.",
+  questions:[
+   {id:"billing",type:"multi",kind:"tag",tagGroup:"Billing",label:"How do you bill? Select all that apply.",
+    options:["Hourly","Monthly retainer","Fixed project / flat fee","Success / contingency","Equity or hybrid"].map(x=>({label:x,tag:x}))},
+   {id:"dealsize",type:"single",kind:"tag",tagGroup:"Engagement size",label:"Typical engagement value",
+    options:[{label:"Under $5k",tag:"<$5k"},{label:"$5k–$25k",tag:"$5k–$25k"},{label:"$25k–$100k",tag:"$25k–$100k"},{label:"$100k+",tag:"$100k+"}]},
+   {id:"avail",type:"single",kind:"tag",tagGroup:"Availability",label:"Current availability for new work",
+    options:[{label:"Open now — real capacity",tag:"Open now"},{label:"Selective — few hrs/wk",tag:"Selective"},{label:"Limited / waitlist",tag:"Limited"}]},
+   {id:"leadtime",type:"single",kind:"tag",tagGroup:"Lead time",label:"How soon can you start?",
+    options:[{label:"Within a week",tag:"<1 wk"},{label:"2–4 weeks",tag:"2–4 wks"},{label:"1–2 months",tag:"1–2 mo"},{label:"Case by case",tag:"Flexible"}]}
+  ]},
+ {id:"specialty",title:"Specialty",branch:null,
+  intro:"Where you do your best work.",
+  questions:[
+   {id:"industries",type:"multi",kind:"tag",tagGroup:"Industries",label:"Industries you serve well — select all that apply",
+    options:[...["Manufacturing & Industrial","Construction & Contracting","Residential & Home Services","Transportation, Logistics & Warehousing","Commerce & Distribution (Retail / E-Com / Wholesale)","Business & Professional Services","Technology, Software & IT Services","Healthcare & Life Sciences Services","Education, Training & EdTech","Energy, Utilities & Environmental Services"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]}
+  ]},
+ {id:"proof",title:"Track Record & Proof",branch:null,
+  intro:"This is where you stand out. Specific, verifiable results carry more weight in our review than anything else in the application.",
+  questions:[
+   {id:"outcomes",type:"text",kind:"profile",label:"2–3 measurable results you've delivered for clients",help:"Be specific and use numbers — e.g. \"cut monthly close from 15 to 4 days,\" \"grew ARR from $2M to $5M in 18 months,\" \"saved $180k in annual tax.\"",fields:[{k:"outcomes",ph:"Result 1…\nResult 2…\nResult 3…",area:true}]},
+   {id:"clients",type:"text",kind:"profile",label:"Representative clients or engagements (optional)",help:"Client names only with permission — otherwise describe the type and size of business.",fields:[{k:"clients",ph:"Optional",area:true}]},
+   {id:"reputation",type:"text",kind:"profile",label:"Links to reviews, ratings, or testimonials (optional)",help:"Google, Clutch, Trustpilot, published testimonials, etc. — one per line.",fields:[{k:"reputation",ph:"Optional",area:true}]},
+   {id:"video",type:"text",kind:"profile",label:"Short intro video link",help:"A 60–90 second Loom or video introducing yourself and your work. Optional but strongly encouraged — it's the fastest way for our team to get to know you.",fields:[{k:"video",ph:"https://loom.com/…"}]}
+  ]},
+ {id:"references_sec",title:"References",branch:null,
+  intro:"Client references we can contact during vetting. Strong references are one of the most important validators for the ValuIQ marketplace.",
+  questions:[
+   {id:"ref1",type:"text",kind:"profile",label:"Reference 1",fields:[{k:"ref1_name",ph:"Name"},{k:"ref1_rel",ph:"Relationship / company"},{k:"ref1_contact",ph:"Email or phone"}]},
+   {id:"ref2",type:"text",kind:"profile",label:"Reference 2",fields:[{k:"ref2_name",ph:"Name"},{k:"ref2_rel",ph:"Relationship / company"},{k:"ref2_contact",ph:"Email or phone"}]},
+   {id:"ref_perm",type:"single",kind:"tag",tagGroup:"References",label:"May we contact these references during vetting?",options:[{label:"Yes — anytime",tag:"Refs: contactable"},{label:"Yes — with advance notice",tag:"Refs: with notice"},{label:"Prefer to coordinate timing first",tag:"Refs: coordinate"}]}
+  ]},
+ {id:"style",title:"Working Style",branch:null,
+  intro:"No right or wrong answers — these help us match you with clients who fit your style. (Self-reported; used for matching, not admission.)",
+  questions:[
+   {id:"axis_ho",type:"single",kind:"tag",label:"You're at your best when you can…",spectrum:{axis:"Style",left:"Hands-on operator",right:"Strategic advisor"},
+    options:[{label:"Do the work myself",tag:"Operator",pos:6},{label:"Do the work + coach the team",tag:"Operator-coach",pos:32},{label:"Split building and advising",tag:"Balanced",pos:50},{label:"Guide strategy, their team executes",tag:"Advisor-guide",pos:72},{label:"Advise at the top only",tag:"Advisor",pos:94}]},
+   {id:"axis_dir",type:"single",kind:"tag",label:"A client is unsure what they need. You…",spectrum:{axis:"Approach",left:"Directive",right:"Collaborative"},
+    options:[{label:"Tell them what I recommend and lead",tag:"Directive",pos:8},{label:"Recommend strongly, adjust to input",tag:"Lead-with-input",pos:36},{label:"Facilitate a decision together",tag:"Facilitative",pos:64},{label:"Draw the answer out of them",tag:"Collaborative",pos:92}]},
+   {id:"axis_pace",type:"single",kind:"tag",label:"Your natural pace is…",spectrum:{axis:"Pace",left:"Rapid / responsive",right:"Deliberate / thorough"},
+    options:[{label:"Fast turnarounds",tag:"Rapid",pos:10},{label:"Responsive but paced",tag:"Responsive",pos:40},{label:"Measured — get it right",tag:"Measured",pos:68},{label:"Deliberate and exhaustive",tag:"Deliberate",pos:92}]},
+   {id:"sow",type:"single",kind:"self",label:"ValuIQ engagements run on a defined SOW with fixed scope and milestones. Your take?",
+    options:[{label:"Prefer it — I scope this way already",score:5},{label:"Comfortable working within an SOW",score:4},{label:"Neutral — depends",score:3},{label:"Prefer flexibility",score:2},{label:"I don't work to fixed scopes",score:1}]},
+   {id:"comm",type:"single",kind:"self",label:"A client message lands after hours. Realistically, you…",
+    options:[{label:"Acknowledge fast, set a next step",score:5},{label:"Reply next business morning, reliably",score:4},{label:"Respond within a day or two",score:3},{label:"Reply when I next check in",score:2},{label:"Comms aren't my strength",score:1}]}
+  ]}
+];
+/* Branches keyed by the sub.branch id in TAXONOMY. Add/edit freely. */
+const BRANCHES={
+ accounting:{id:"br_acct",title:"Accounting Practice",intro:"Your accounting practice areas and licensure.",questions:[
+   {id:"cpa_focus",type:"multi",kind:"tag",tagGroup:"Practice areas",label:"Practice areas — select all that apply",options:[...["Tax planning & prep","Audit & assurance","Advisory / CFO services","Bookkeeping & close","Quality of Earnings / diligence","Business valuation","Entity / business tax"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]},
+   {id:"cpa_states",type:"msdropdown",kind:"tag",tagGroup:"Licensed states",label:"States where you're licensed to practice",help:"Select all that apply.",placeholder:"Select states…",options:STATE_OPTS},
+   {id:"cpa_season",type:"single",kind:"tag",tagGroup:"Tax season",label:"Availability Jan–Apr",options:[{label:"Full",tag:"Season: full"},{label:"Reduced",tag:"Season: reduced"},{label:"Closed to new work",tag:"Season: closed"}]}]},
+ bookkeeping:{id:"br_bkk",title:"Bookkeeping Services",intro:"Your bookkeeping services and tooling.",questions:[
+   {id:"bkk_services",type:"multi",kind:"tag",tagGroup:"Bookkeeping services",label:"Services you offer — select all that apply",options:[...["Monthly bookkeeping & close","Cleanup / catch-up","Payroll","AP / AR management","Financial reporting","Software setup & migration","Sales tax filings"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]},
+   {id:"bkk_software",type:"multi",kind:"tag",tagGroup:"Software",label:"Platforms you work in — select all that apply",options:[...["QuickBooks Online","QuickBooks Desktop","Xero","NetSuite","Sage","Bill.com","Gusto / ADP"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]}]},
+ legal:{id:"br_legal",title:"Legal Practice",intro:"Your practice areas and bar admissions.",questions:[
+   {id:"att_area",type:"multi",kind:"tag",tagGroup:"Practice areas",label:"Practice areas — select all that apply",help:"Focus on areas relevant to business owners.",options:[...["M&A / transactions","Corporate / formation & governance","Business / commercial contracts","Tax law","Employment / labor","IP / trademark","Real estate","Estate / succession planning","Litigation / disputes","Regulatory / compliance"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]},
+   {id:"att_states",type:"msdropdown",kind:"tag",tagGroup:"Bar admissions",label:"States where you're admitted / licensed",help:"Select all that apply.",placeholder:"Select states…",options:STATE_OPTS}]},
+ coaching:{id:"br_coach",title:"Focus Areas",intro:"Your focus areas and coaching credential.",questions:[
+   {id:"co_focus",type:"multi",kind:"tag",tagGroup:"Focus areas",label:"Focus areas — select all that apply",options:[...["Executive / leadership","Founder / CEO","Sales performance","Team & culture","Operations","Transition planning","Business brokerage","M&A advisory","EOS / traction"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]},
+   {id:"co_cert",type:"single",kind:"gate",label:"Recognized coaching / methodology credential (ICF, EMCC, EOS, etc.)?",options:[{label:"Yes — accredited",flag:"pass"},{label:"Trained, not accredited",flag:"flag"},{label:"No formal credential",flag:"flag"}]}]},
+ fractional:{id:"br_frac",title:"Fractional Role",intro:"Your fractional-executive focus.",questions:[
+   {id:"fr_role",type:"multi",kind:"tag",tagGroup:"Fractional role",label:"Role(s) you serve — select all that apply",options:[...["CFO","COO","CMO","CTO","CHRO / People","CRO / Sales"].map(x=>({label:x,tag:x})),{label:"Other (specify)",tag:"Other",other:true}]},
+   {id:"fr_stage",type:"multi",kind:"tag",tagGroup:"Company stage",label:"Best-fit company stage — select all that apply",options:["Startup","Growth","Established SMB","Turnaround"].map(x=>({label:x,tag:x}))}]},
+ generic:{id:"br_gen",title:"Your Services",intro:"Tell us about the services you offer so we can match you accurately.",questions:[
+   {id:"gen_services",type:"text",kind:"profile",label:"Core services / offerings",fields:[{k:"gen_services",ph:"e.g. go-to-market strategy, brand & web, sales enablement…",area:true}]},
+   {id:"gen_special",type:"text",kind:"profile",label:"Notable specializations, methodologies, or certifications",fields:[{k:"gen_special",ph:"Optional",area:true}]}]}
+};
+
+/* ---------- STAGE 2 verification items (reviewer-managed) ---------- */
+const VERIFY=[
+ {id:"lic",name:"License / credential verified with governing body",naIf:s=>optHas(s,'license','naLic')},
+ {id:"disc",name:"Disciplinary & background check completed"},
+ {id:"eo",name:"E&O / liability insurance certificate collected",naIf:s=>optHas(s,'insurance','naEo')},
+ {id:"ref",name:"Client references contacted (min. 2)"},
+ {id:"work",name:"Case studies / work samples reviewed"},
+ {id:"rep",name:"Online reputation / LinkedIn reviewed"},
+ {id:"video",name:"Intro video reviewed",naIf:s=>!(s.texts.video||'').trim()},
+ {id:"call",name:"Screening call completed"}
+];
+const SCORECARD=[
+ {id:"depth",name:"Competence & depth (from case studies / call)"},
+ {id:"results",name:"Proof of results / measurable outcomes"},
+ {id:"comm",name:"Communication & responsiveness"},
+ {id:"reliab",name:"Reliability & follow-through (references)"},
+ {id:"fit",name:"Culture / delivery-model fit"}
+];
+
+/* ---------- state ---------- */
+let state={answers:{},texts:{},branch:null,idx:0,submitted:false,stage1:null,
+  mode:"applicant",verify:{},scorecard:{},decision:null};
+let UI={openDD:null};   // transient: which multi-select dropdown is open
+
+function optHas(s,qid,flagKey){const q=allQ().find(x=>x.id===qid);if(!q)return false;const oi=s.answers[qid];return oi!==undefined&&!!q.options[oi][flagKey];}
+function catObj(){const oi=state.answers.category;return (oi!==undefined&&TAXONOMY[oi])?TAXONOMY[oi]:null;}
+function subList(){const c=catObj();return c?c.subs:[];}
+function syncSubs(){const q=CORE[0].questions.find(x=>x.id==='subcategory');q.options=subList().map(s=>({label:s.label,sub:s.v,branch:s.branch}));}
+function focusLabel(){const c=catObj();const so=state.answers.subcategory;const subs=subList();return {cat:c?c.label:'',sub:(so!==undefined&&subs[so])?subs[so].label:''};}
+function sections(){syncSubs();const l=[...CORE];if(state.branch&&BRANCHES[state.branch])l.splice(3,0,BRANCHES[state.branch]);return l;}
+function allQ(){return sections().flatMap(s=>s.questions.map(q=>({...q,sec:s})));}
+
+const app=document.getElementById('app');
+
+/* ================= RENDER ================= */
+function render(){
+  const sf=document.getElementById('stageFlag');
+  if(state.mode==='reviewer'){document.getElementById('progWrap').style.visibility='hidden';sf.textContent='Stage 2 · Reviewer';renderReviewer();return;}
+  document.getElementById('progWrap').style.visibility='visible';sf.textContent='Stage 1 · Application';
+  if(state.submitted){renderThanks();return;}
+  const secs=sections();const sec=secs[state.idx];
+  app.innerHTML=`<div class="layout"><div class="side">${nav(secs)}</div><div class="main">
+    <div class="eyebrow">Section ${state.idx+1} / ${secs.length}${sec.gate?' · Compliance':''}</div>
+    <div class="sectitle">${sec.title}</div>
+    <div class="secintro">${sec.intro}</div>
+    ${sec.questions.map((q,i)=>renderQ(q,i)).join('')}
+    <div class="navbtns">
+      <button class="btn prev" ${state.idx===0?'disabled':''} onclick="go(${state.idx-1})">← Back</button>
+      <div style="flex:1"></div>
+      <span class="validate" id="valMsg"></span>
+      ${state.idx<secs.length-1?`<button class="btn next" onclick="next()">Continue →</button>`:`<button class="btn dark" onclick="submitApp()">Submit application</button>`}
+    </div></div></div>`;
+  updateProgress();
+}
+function nav(secs){return `<div class="sh">Stage 1 · Application</div>`+secs.map((s,i)=>{
+  const done=s.questions.every(isAnswered);
+  return `<div class="navitem ${i===state.idx?'active':''} ${done&&i!==state.idx?'done':''}" onclick="go(${i})"><div class="dot">${done&&i!==state.idx?'✓':i+1}</div><div>${s.title}</div>${s.gate?'<span class="gt">Gate</span>':''}</div>`;
+}).join('');}
+function renderQ(q,i){
+  let body='';
+  if(q.type==='text'){body=`<div class="qtext"><div class="qrow">${q.fields.map(f=>{const v=(state.texts[f.k]||'').replace(/"/g,'&quot;');return f.area?`<div style="flex-basis:100%"><textarea placeholder="${f.ph||''}" oninput="setText('${f.k}',this.value)">${esc(state.texts[f.k]||'')}</textarea></div>`:`<div><input value="${v}" placeholder="${f.ph||''}" oninput="setText('${f.k}',this.value)"></div>`;}).join('')}</div></div>`;}
+  else if(q.type==='single'){const c=state.answers[q.id];body=`<div class="opts">${q.options.map((o,oi)=>`<div class="opt ${c===oi?'sel':''}" onclick="pick('${q.id}',${oi})"><div class="mark"></div><div>${o.label}</div></div>`).join('')}</div>`;}
+  else if(q.type==='multi'){const c=state.answers[q.id]||[];const oIdx=q.options.findIndex(o=>o.other);body=`<div class="opts">${q.options.map((o,oi)=>`<div class="opt multi ${c.includes(oi)?'sel':''}" onclick="pickMulti('${q.id}',${oi})"><div class="mark"></div><div>${o.label}</div></div>`).join('')}</div>`;if(oIdx>=0&&c.includes(oIdx))body+=`<div class="otherbox qtext"><input value="${(state.texts['oth_'+q.id]||'').replace(/"/g,'&quot;')}" placeholder="Please specify…" oninput="setText('oth_${q.id}',this.value)"></div>`;}
+  else if(q.type==='msdropdown'){const a=state.answers[q.id]||[];const open=UI.openDD===q.id;body=`<div class="ddfield ${open?'open':''}" id="ddfield_${q.id}"><button type="button" class="ddbtn" onclick="toggleDD('${q.id}')"><span id="ddsum_${q.id}">${esc(ddSummary(q.id))}</span></button><div class="ddpanel ${open?'open':''}" id="ddpanel_${q.id}">${q.options.map((o,oi)=>`<div class="ddopt ${a.includes(oi)?'sel':''}" id="dd_${q.id}_${oi}" onclick="pickMSD('${q.id}',${oi})"><span class="ddcheck"></span>${o.label}</div>`).join('')}</div></div>`;}
+  return `<div class="q ${q.kind==='gate'?'gateq':''}"><div class="qlabel"><span class="qnum">${String(i+1).padStart(2,'0')}</span>${q.label}</div>${q.help?`<div class="qhelp">${q.help}</div>`:''}${body}</div>`;
+}
+/* interaction */
+function pick(qid,oi){state.answers[qid]=oi;if(qid==='category'){state.answers.subcategory=undefined;state.branch=null;}else if(qid==='subcategory'){const s=subList()[oi];state.branch=(s&&s.branch)?s.branch:null;}persist();render();}
+function pickMulti(qid,oi){const a=state.answers[qid]||[];const k=a.indexOf(oi);if(k>=0)a.splice(k,1);else a.push(oi);state.answers[qid]=a;persist();render();}
+function ddSummary(qid){const q=allQ().find(x=>x.id===qid);const a=state.answers[qid]||[];if(!a.length)return q.placeholder||'Select all that apply…';if(a.length<=3)return a.map(i=>q.options[i].label).join(', ');return a.length+' selected';}
+function toggleDD(qid){const panel=document.getElementById('ddpanel_'+qid);const field=document.getElementById('ddfield_'+qid);const isOpen=panel.classList.contains('open');document.querySelectorAll('.ddpanel.open').forEach(p=>p.classList.remove('open'));document.querySelectorAll('.ddfield.open').forEach(f=>f.classList.remove('open'));if(!isOpen){panel.classList.add('open');field.classList.add('open');UI.openDD=qid;}else UI.openDD=null;}
+function pickMSD(qid,oi){const a=state.answers[qid]||[];const k=a.indexOf(oi);if(k>=0)a.splice(k,1);else a.push(oi);state.answers[qid]=a;persist();const el=document.getElementById(`dd_${qid}_${oi}`);if(el)el.classList.toggle('sel',a.includes(oi));const sum=document.getElementById('ddsum_'+qid);if(sum)sum.textContent=ddSummary(qid);updateProgress();}
+function setText(k,v){state.texts[k]=v;persist();}
+function go(i){state.idx=i;render();window.scrollTo(0,0);}
+function next(){const sec=sections()[state.idx];if(sec.gate&&!sec.questions.every(isAnswered)){document.getElementById('valMsg').textContent='Please answer all compliance questions.';return;}if(state.idx<sections().length-1){state.idx++;render();window.scrollTo(0,0);}}
+function submitApp(){
+  const gateSec=sections().find(s=>s.gate);
+  if(!gateSec.questions.every(isAnswered)){alert('Please complete all compliance questions before submitting.');return;}
+  const g=computeGate();
+  state.stage1=(g.worst==='fail')?'declined':'advanced';
+  state.submitted=true;persist();render();window.scrollTo(0,0);
+}
+function isAnswered(q){if(q.type==='text')return q.fields.some(f=>(state.texts[f.k]||'').trim());if(q.type==='multi'||q.type==='msdropdown')return (state.answers[q.id]||[]).length>0;return state.answers[q.id]!==undefined;}
+function updateProgress(){const qs=allQ();const d=qs.filter(isAnswered).length;document.getElementById('progTxt').textContent=`${d}/${qs.length}`;document.getElementById('progFill').style.width=(d/qs.length*100)+'%';}
+function persist(){try{localStorage.setItem('valuiq_vet',JSON.stringify(state));}catch(e){}}
+function restore(){try{const s=localStorage.getItem('valuiq_vet');if(s){const p=JSON.parse(s);p.mode='applicant';Object.assign(state,p);}}catch(e){}}
+
+/* thank-you */
+function renderThanks(){
+  const adv=state.stage1==='advanced';
+  const first=state.texts.name?', '+esc(state.texts.name.split(' ')[0]):'';
+  app.innerHTML=adv?`<div class="thanks"><div class="eyebrow">Application received</div><div class="ic ok">✓</div>
+      <h2>You've cleared initial screening</h2>
+      <p>Thank you${first}. Your application meets ValuIQ's baseline eligibility, and it's now with our review team.</p>
+      <p>Next, we independently verify your credentials, insurance, and references, review your case studies and work, and hold a short screening call. We'll be in touch about next steps — typically within a few business days.</p></div>`
+    :`<div class="thanks declined"><div class="eyebrow">Application received</div><div class="ic no">—</div>
+      <h2>Thank you for your interest</h2>
+      <p>Thanks${first}. Based on your responses, your application doesn't meet ValuIQ's current baseline requirements for the marketplace.</p>
+      <p>You're welcome to reapply in the future if your circumstances change.</p></div>`;
+  document.getElementById('progWrap').style.visibility='hidden';
+}
+
+/* ================= SCORING / GATE ================= */
+function computeGate(){let worst='pass';const items=[];allQ().forEach(q=>{if(q.kind!=='gate')return;const oi=state.answers[q.id];let flag='none',label='—';if(oi!==undefined){flag=q.options[oi].flag;label=q.options[oi].label;}items.push({q:q.label,flag,answer:label});if(flag==='fail')worst='fail';else if(flag==='flag'&&worst!=='fail')worst='flag';});return{worst,items};}
+function computeSelf(){let sum=0,n=0;allQ().forEach(q=>{if(q.kind!=='self')return;const oi=state.answers[q.id];if(oi!==undefined){sum+=q.options[oi].score;n++;}});return n?Math.round(sum/(n*5)*100):0;}
+function scorecardAvg(){let sum=0,n=0;SCORECARD.forEach(d=>{const v=state.scorecard[d.id];if(v){sum+=v;n++;}});return n?+(sum/n).toFixed(1):null;}
+function requiredVerify(){return VERIFY.filter(v=>!(v.naIf&&v.naIf(state)));}
+function verifyState(){const req=requiredVerify();const anyFailed=req.some(v=>(state.verify[v.id]||{}).status==='failed');const allVerified=req.length>0&&req.every(v=>(state.verify[v.id]||{}).status==='verified');const doneCount=req.filter(v=>['verified','failed'].includes((state.verify[v.id]||{}).status)).length;return{req,anyFailed,allVerified,doneCount,total:req.length};}
+function recommendation(){
+  if(state.stage1==='declined')return{v:"Declined — Stage 1",cls:"v-decline",locked:true,sub:"Auto-declined at intake: a hard eligibility check failed. Did not advance to verification."};
+  const vs=verifyState();const sc=scorecardAvg();
+  if(vs.anyFailed)return{v:"Decline",cls:"v-decline",locked:false,sub:"A required verification failed. Not eligible for admission."};
+  if(!vs.allVerified)return{v:"Verification in progress",cls:"v-lock",locked:true,sub:`Passed Stage 1. ${vs.doneCount}/${vs.total} required checks resolved. Admission is locked until every required item is Verified.`};
+  // all verified:
+  if(sc===null)return{v:"Ready — score the candidate",cls:"v-hold",locked:false,sub:"All checks verified. Complete the reviewer scorecard to get a recommendation."};
+  if(sc>=4)return{v:"Admit",cls:"v-admit",locked:false,sub:"All checks verified and scorecard is strong. Recommended for the marketplace."};
+  if(sc>=3)return{v:"Waitlist / conditional",cls:"v-hold",locked:false,sub:"Verified, but scorecard is moderate. Consider a probationary listing or a second reviewer."};
+  return{v:"Decline",cls:"v-decline",locked:false,sub:"Verified, but scorecard is below the ValuIQ bar."};
+}
+function spectrums(){const o=[];allQ().forEach(q=>{if(!q.spectrum)return;const oi=state.answers[q.id];o.push({axis:q.spectrum.axis,left:q.spectrum.left,right:q.spectrum.right,pos:oi!==undefined?q.options[oi].pos:null,tag:oi!==undefined?q.options[oi].tag:null});});return o;}
+function collectTags(){const g={};allQ().forEach(q=>{if(q.kind!=='tag')return;const grp=q.tagGroup||q.sec.title;if(q.type==='single'){const oi=state.answers[q.id];if(oi!==undefined&&q.options[oi].tag)(g[grp]=g[grp]||[]).push(q.options[oi].tag);}else if(q.type==='multi'||q.type==='msdropdown'){(state.answers[q.id]||[]).forEach(oi=>{const o=q.options[oi];if(!o.tag)return;let t=o.tag;if(o.other){const ot=(state.texts['oth_'+q.id]||'').trim();t=ot||'Other';}(g[grp]=g[grp]||[]).push(t);});}});return g;}
+
+/* ================= REVIEWER ================= */
+document.getElementById('revBtn').onclick=()=>{if(state.mode==='reviewer'){state.mode='applicant';document.getElementById('revBtn').classList.remove('on');render();return;}document.getElementById('loginModal').classList.add('show');setTimeout(()=>document.getElementById('pwInput').focus(),50);};
+function closeLogin(){document.getElementById('loginModal').classList.remove('show');document.getElementById('merr').style.display='none';document.getElementById('pwInput').value='';}
+function tryLogin(){if(document.getElementById('pwInput').value===REVIEWER_PASSCODE){closeLogin();state.mode='reviewer';document.getElementById('revBtn').classList.add('on');render();}else document.getElementById('merr').style.display='block';}
+document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
+
+function pc(f){return f==='pass'?'p-pass':f==='fail'?'p-fail':f==='flag'?'p-flag':'p-none';}
+function pt(f){return f==='pass'?'Pass':f==='fail'?'Fail':f==='flag'?'Flag':'—';}
+
+function renderReviewer(){
+  if(!allQ().some(isAnswered)){app.innerHTML=`<div class="rev"><div class="emptynote">No candidate submission is loaded in this browser.<br>When a professional completes Stage 1 on this device, their file appears here.</div></div>`;return;}
+  const R=recommendation();const gate=computeGate();const vs=verifyState();const tags=collectTags();const specs=spectrums();const sc=scorecardAvg();
+  const fl=focusLabel();
+  const linkCell=(k,disp)=>{const v=(state.texts[k]||'').trim();if(!v)return'';const h=/^https?:\/\//i.test(v)?v:'https://'+v;return `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(disp||v)}</a>`;};
+  const pf=[["Name",esc(state.texts.name)],["Firm",esc(state.texts.firm)],["Email",esc(state.texts.email)],["Website",linkCell('website')],["LinkedIn",linkCell('linkedin')],["Intro video",linkCell('video','Watch intro video ↗')],["Area of focus",esc(fl.cat)],["Specialty",esc(fl.sub)],["Location",esc(state.texts.city)]].filter(r=>r[1]);
+  const scDisplay=sc===null?'—':sc;
+
+  app.innerHTML=`<div class="rev">
+   <div class="notebox"><b>Reviewer view — confidential.</b> Applicants see only a confirmation screen. This front-end passcode is a demo gate; move scoring and verification server-side before production. Self-reported items are labelled <b>SELF</b> and are not verification.</div>
+
+   <div class="verdict ${R.cls}">
+     <div><div class="vt">Recommended action</div><div class="vv">${R.v}</div><div class="vsub">${R.sub}</div></div>
+     <div class="sc"><div class="n">${scDisplay}${sc!==null?'<span style="font-size:18px">/5</span>':''}</div><div class="l">Reviewer score</div></div>
+   </div>
+
+   <div class="stageband">
+     <div class="stagechip"><div class="sl">Stage 1 — Auto gate</div><div class="sv" style="color:${gate.worst==='fail'?'var(--red-t)':gate.worst==='flag'?'var(--gold-t)':'var(--green-t)'}">${gate.worst==='fail'?'Declined':gate.worst==='flag'?'Advanced · flags':'Advanced · clean'}</div><div class="sd">${state.stage1==='declined'?'Did not advance':'Passed to verification'}</div></div>
+     <div class="stagechip"><div class="sl">Stage 2 — Verification</div><div class="sv" style="color:${vs.anyFailed?'var(--red-t)':vs.allVerified?'var(--green-t)':'var(--gold-t)'}">${vs.doneCount}/${vs.total} resolved</div><div class="sd">${vs.allVerified?'All required checks verified':'Human verification pending'}</div></div>
+     <div class="stagechip"><div class="sl">Scorecard</div><div class="sv">${sc===null?'Not scored':sc+' / 5'}</div><div class="sd">${SCORECARD.length} dimensions</div></div>
+   </div>
+
+   <div class="grid2">
+     <div class="card"><h4>Stage 1 · Self-reported eligibility <span class="tagmini">unverified</span></h4>
+       ${gate.items.map(it=>`<div class="gline"><div class="gl">${it.q}<div class="gd">${esc(it.answer)}</div></div><span class="pill ${pc(it.flag)}">${pt(it.flag)}</span></div>`).join('')}
+     </div>
+     <div class="card"><h4>Applicant profile</h4>
+       ${pf.map(r=>`<div class="pfield"><div class="k">${r[0]}</div><div class="v">${r[1]}</div></div>`).join('')}
+       <div style="margin-top:14px">${Object.entries(tags).map(([g,v])=>`<div class="grp"><div class="gk">${g}</div><div class="tags">${[...new Set(v)].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('')}</div>
+     </div>
+   </div>
+
+   <div class="card" style="margin-bottom:20px"><h4>Stage 2 · Verification tracker <span class="tagmini">nothing passes until verified</span></h4>
+     ${VERIFY.map(v=>{const na=v.naIf&&v.naIf(state);const st=(state.verify[v.id]||{}).status||'none';const note=(state.verify[v.id]||{}).note||'';
+       if(na)return `<div class="vitem na"><div class="vhead"><div class="vname">${v.name}</div><span class="pill p-none">N/A</span></div><div class="vreq" style="font-size:11px;color:var(--mid)">Not applicable for this candidate.</div></div>`;
+       return `<div class="vitem"><div class="vhead"><div class="vname">${v.name}</div><span class="vreq">Required</span></div>
+         <div class="statusrow">
+           ${['none:Not started','progress:In progress','verified:Verified','failed:Failed'].map(pair=>{const[k,lab]=pair.split(':');return `<button class="sbtn a-${k} ${st===k?'on':''}" onclick="setV('${v.id}','${k}')">${lab}</button>`;}).join('')}
+         </div>
+         <textarea placeholder="Evidence / notes (who verified, source, date)" oninput="setVNote('${v.id}',this.value)">${esc(note)}</textarea></div>`;}).join('')}
+   </div>
+
+   <div class="grid2">
+     <div class="card"><h4>Reviewer scorecard <span class="tagmini">post call / sample</span></h4>
+       ${SCORECARD.map(d=>{const cur=state.scorecard[d.id];return `<div class="scdim"><div class="sn">${d.name}</div><div class="scdots">${[1,2,3,4,5].map(n=>`<button class="scdot ${cur===n?'on':''}" onclick="setSc('${d.id}',${n})">${n}</button>`).join('')}</div></div>`;}).join('')}
+     </div>
+     <div class="card"><h4>Temperament map <span class="tagmini">self-reported</span></h4>
+       ${specs.map(s=>`<div class="spectrum"><div class="sl"><span>${s.left}</span><b>${s.tag||'—'}</b><span>${s.right}</span></div><div class="track">${s.pos!==null?`<div class="knob" style="left:${s.pos}%"></div>`:''}</div></div>`).join('')}
+     </div>
+   </div>
+
+   <div class="decision">
+     <h4>Admission decision</h4>
+     <div style="font-size:13px;color:#cfd2d6;line-height:1.55">Recommendation: <b style="color:#fff">${R.v}</b></div>
+     ${R.locked&&state.stage1!=='declined'?`<div class="lockmsg">🔒 Admit is locked. Complete all required verifications (${vs.doneCount}/${vs.total} done) before this candidate can be admitted.</div>`:''}
+     <div class="dbtns">
+       <button class="dbtn admit ${state.decision==='admit'?'sel':''}" ${(!vs.allVerified||vs.anyFailed||state.stage1==='declined')?'disabled':''} onclick="setDecision('admit')">Admit</button>
+       <button class="dbtn hold ${state.decision==='hold'?'sel':''}" ${state.stage1==='declined'?'disabled':''} onclick="setDecision('hold')">Waitlist</button>
+       <button class="dbtn decline ${state.decision==='decline'?'sel':''}" onclick="setDecision('decline')">Decline</button>
+     </div>
+   </div>
+
+   <div class="revbar">
+     <button class="btn next" onclick="downloadPDF()">⬇ Reviewer PDF</button>
+     <button class="btn prev" onclick="downloadJSON()">⬇ Data (JSON)</button>
+     <button class="btn prev" onclick="exitRev()">← Back to application</button>
+     <div style="flex:1"></div>
+     <button class="btn danger" onclick="resetApp()">⟲ Clear & start new application</button>
+   </div>
+
+   <div class="sectionhdr">Full response record</div>
+   <div class="answers">${answerLog()}</div>
+  </div>`;
+}
+function setV(id,st){state.verify[id]=Object.assign({},state.verify[id],{status:st});if(state.decision==='admit'){const vs=verifyState();if(!vs.allVerified||vs.anyFailed)state.decision=null;}persist();render();}
+function setVNote(id,v){state.verify[id]=Object.assign({},state.verify[id],{note:v});persist();}
+function setSc(id,n){state.scorecard[id]=n;persist();render();}
+function setDecision(d){state.decision=state.decision===d?null:d;persist();render();}
+function exitRev(){state.mode='applicant';document.getElementById('revBtn').classList.remove('on');render();}
+function resetApp(){
+  if(!confirm('Clear this candidate and reset the tool for a new application?\n\nThis permanently erases the current submission and review from this browser. Export the reviewer PDF or JSON first if you need a record.'))return;
+  try{localStorage.removeItem('valuiq_vet');}catch(e){}
+  state={answers:{},texts:{},branch:null,idx:0,submitted:false,stage1:null,mode:'applicant',verify:{},scorecard:{},decision:null};
+  UI={openDD:null};
+  const rb=document.getElementById('revBtn');if(rb)rb.classList.remove('on');
+  const pw=document.getElementById('progWrap');if(pw)pw.style.visibility='visible';
+  render();window.scrollTo(0,0);
+}
+function answerLog(){let h='';sections().forEach(s=>s.questions.forEach(q=>{let ans='—',badge='';if(q.type==='text')ans=esc(q.fields.map(f=>state.texts[f.k]).filter(Boolean).join(' · '))||'—';else if(q.type==='multi'||q.type==='msdropdown'){const a=state.answers[q.id]||[];ans=a.length?a.map(oi=>{const o=q.options[oi];if(o.other){const ot=(state.texts['oth_'+q.id]||'').trim();return esc(ot?'Other: '+ot:'Other');}return esc(o.label);}).join(', '):'—';}else{const oi=state.answers[q.id];ans=oi!==undefined?esc(q.options[oi].label):'—';}if(q.kind==='gate'){const oi=state.answers[q.id];badge=`<span class="badge b-gate">${oi!==undefined?pt(q.options[oi].flag):'—'}</span>`;}else if(q.kind==='self')badge=`<span class="badge b-self">Self</span>`;else if(q.kind==='tag')badge=`<span class="badge b-tag">Tag</span>`;h+=`<div class="ansitem"><div class="aq">${q.label}${badge}</div><div class="aa">${ans}</div></div>`;}));return h;}
+
+/* ================= EXPORTS ================= */
+function downloadJSON(){const R=recommendation();const vs=verifyState();const out={applicant:state.texts.name||'',firm:state.texts.firm||'',email:state.texts.email||'',stage1:state.stage1,recommendation:R.v,reviewerScore:scorecardAvg(),verification:VERIFY.map(v=>({item:v.name,na:!!(v.naIf&&v.naIf(state)),status:(state.verify[v.id]||{}).status||'none',note:(state.verify[v.id]||{}).note||''})),verificationComplete:vs.allVerified,decision:state.decision,gate:computeGate().items,tags:collectTags(),temperament:spectrums(),scorecard:state.scorecard,answers:state.answers,texts:state.texts,generated:new Date().toISOString()};const b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`valuiq-vetting-${(state.texts.name||'applicant').replace(/\s+/g,'-').toLowerCase()}.json`;a.click();}
+function ps(s){return String(s==null?'':s).replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/→/g,'->').replace(/[✓·•]/g,'-').replace(/[^\x00-\x7F]/g,'');}
+function downloadPDF(){
+  if(!window.jspdf){alert('PDF library still loading — try again in a moment.');return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});const W=doc.internal.pageSize.getWidth();const M=48;let y=0;
+  const R=recommendation();const gate=computeGate();const vs=verifyState();const sc=scorecardAvg();
+  const C={fire:[255,61,0],coal:[28,28,28],green:[18,196,188],gold:[209,192,3],red:[202,46,46],mid:[107,112,120],ink:[28,28,28]};
+  const vcol=R.cls==='v-admit'?C.green:R.cls==='v-decline'?C.red:R.cls==='v-hold'?[232,161,0]:C.coal;
+  doc.setFillColor(...C.coal);doc.rect(0,0,W,92,'F');
+  doc.setFillColor(...C.fire);doc.rect(0,88,W,4,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('ValuIQ',M,42);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(173,177,183);doc.text('PROFESSIONAL VETTING — CONFIDENTIAL REVIEWER REPORT',M,62);
+  doc.setFontSize(9);doc.text(new Date().toLocaleDateString(),W-M,42,{align:'right'});
+  y=120;
+  doc.setTextColor(...C.ink);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(ps(state.texts.name||'Unnamed applicant'),M,y);
+  const fl=focusLabel();const focusStr=[fl.cat,fl.sub].filter(Boolean).join(' — ');
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...C.mid);doc.text(ps([state.texts.firm,focusStr,state.texts.city].filter(Boolean).join('  |  ')),M,y+16);if((state.texts.website||'').trim()){doc.setFontSize(9);doc.text(ps(state.texts.website.trim()),M,y+30);y+=12;}y+=42;
+  doc.setFillColor(...vcol);doc.roundedRect(M,y,W-2*M,74,8,8,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(8);doc.text('RECOMMENDED ACTION',M+18,y+22);
+  doc.setFont('helvetica','bold');doc.setFontSize(21);doc.text(ps(R.v),M+18,y+48);
+  if(sc!==null){doc.setFontSize(28);doc.text(String(sc),W-M-18,y+40,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('SCORE /5',W-M-18,y+56,{align:'right'});}
+  y+=90;doc.setTextColor(...C.mid);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(doc.splitTextToSize(ps(R.sub),W-2*M),M,y);y+=36;
+  function head(t){doc.setTextColor(...C.ink);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(t,M,y);y+=7;doc.setDrawColor(...C.fire);doc.setLineWidth(2);doc.line(M,y,M+64,y);y+=17;doc.setFont('helvetica','normal');doc.setFontSize(9.5);}
+  head('Stage 2 - Verification');
+  VERIFY.forEach(v=>{const na=v.naIf&&v.naIf(state);const st=na?'N/A':((state.verify[v.id]||{}).status||'none');const lab={none:'Not started',progress:'In progress',verified:'VERIFIED',failed:'FAILED','N/A':'N/A'}[st]||st;const col=st==='verified'?C.green:st==='failed'?C.red:st==='progress'?[25,166,248]:C.mid;const lines=doc.splitTextToSize(ps(v.name),W-2*M-100);doc.setTextColor(...C.ink);doc.text(lines,M,y);doc.setTextColor(...col);doc.setFont('helvetica','bold');doc.text(ps(lab),W-M,y,{align:'right'});doc.setFont('helvetica','normal');const note=(state.verify[v.id]||{}).note;if(note){doc.setTextColor(...C.mid);doc.setFontSize(8.5);const nl=doc.splitTextToSize(ps(note),W-2*M-20);doc.text(nl,M,y+12);doc.setFontSize(9.5);y+=Math.max(lines.length*12,12)+nl.length*11+8;}else y+=Math.max(lines.length*12,14)+8;if(y>720){doc.addPage();y=60;}});
+  y+=4;if(y>640){doc.addPage();y=60;}
+  head('Stage 1 - Self-reported eligibility (unverified)');
+  gate.items.forEach(it=>{const fc=it.flag==='pass'?C.green:it.flag==='fail'?C.red:C.gold;const lines=doc.splitTextToSize(ps(it.q),W-2*M-70);doc.setTextColor(...C.ink);doc.text(lines,M,y);doc.setTextColor(...fc);doc.setFont('helvetica','bold');doc.text(ps(pt(it.flag)).toUpperCase(),W-M,y,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(...C.mid);doc.setFontSize(8.5);doc.text(ps(it.answer),M,y+12);doc.setFontSize(9.5);y+=Math.max(lines.length*12,14)+14;if(y>720){doc.addPage();y=60;}});
+  y+=4;if(y>620){doc.addPage();y=60;}
+  head('Reviewer scorecard');
+  SCORECARD.forEach(d=>{const val=state.scorecard[d.id];doc.setTextColor(...C.ink);doc.text(ps(d.name),M,y);doc.setTextColor(...(val?C.fire:C.mid));doc.setFont('helvetica','bold');doc.text(val?String(val)+' / 5':'not scored',W-M,y,{align:'right'});doc.setFont('helvetica','normal');y+=18;if(y>730){doc.addPage();y=60;}});
+  y+=6;if(y>620){doc.addPage();y=60;}
+  head('Profile tags');
+  Object.entries(collectTags()).forEach(([g,v])=>{doc.setTextColor(...C.mid);doc.text(ps(g)+':',M,y);doc.setTextColor(...C.ink);const t=doc.splitTextToSize(ps([...new Set(v)].join(', ')),W-2*M-110);doc.text(t,M+110,y);y+=Math.max(t.length*12,14)+4;if(y>740){doc.addPage();y=60;}});
+  doc.save(`valuiq-vetting-${ps(state.texts.name||'applicant').replace(/\s+/g,'-').toLowerCase()}.pdf`);
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+restore();render();
+</script>
+</body>
+</html>
